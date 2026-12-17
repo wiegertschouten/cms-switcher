@@ -39,3 +39,5 @@ Chrome (and Chromium-based browsers such as Edge where MV3 webRequest observing 
 ## License
 
 [MIT](LICENSE)
+
+The extension icon uses [Arrow Right Left](https://lucide.dev/icons/arrow-right-left) from Lucide. See the [Lucide license](LUCIDE-LICENSE.txt).
