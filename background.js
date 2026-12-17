@@ -194,6 +194,45 @@ function showPathPrompt(tabId, origin, attemptedPath) {
 
           const style = document.createElement("style");
           style.textContent = `
+            form {
+              background:#000000; color:#dedede;
+              font:13px/1.4 system-ui,-apple-system,sans-serif;
+              box-shadow:0 6px 20px rgba(0,0,0,.4);
+              display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+              width:max-content; max-width:calc(100vw - 48px);
+              padding:10px 12px; border-radius:10px;
+              animation:cms-switcher-slide-in .22s cubic-bezier(.2,.7,.3,1) both;
+            }
+            input, button {
+              box-sizing:border-box; font:inherit; border-radius:6px;
+              padding:6px 10px; max-width:100%;
+            }
+            input {
+              width:238px; padding:6px 8px; background:#141414; color:#ffffff;
+              border:1px solid #424242; caret-color:#ffffff;
+            }
+            input::placeholder { color:#999999; opacity:1; }
+            input:focus { border-color:#737373; outline:none; }
+            button {
+              border:0; background:#1FE000; color:#000000;
+              cursor:pointer; overflow-wrap:anywhere;
+            }
+            button[type="button"] {
+              background:transparent; color:#b3b3b3; text-decoration:underline;
+              text-underline-offset:2px;
+            }
+            button[type="button"]:enabled:hover { color:#ffffff; }
+            button:focus-visible { outline:2px solid #ffffff; outline-offset:2px; }
+            button:disabled { cursor:wait; }
+            button:enabled:hover { text-decoration:underline; }
+            .saved::before {
+              content:""; display:inline-block; width:10px; height:5px;
+              border:solid #1FE000; border-width:0 0 2px 2px;
+              transform:rotate(-45deg); vertical-align:3px; margin-right:7px;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              form, button span { animation:none !important; }
+            }
             @keyframes cms-switcher-slide-in {
               from { transform: translateY(24px); opacity: 0; }
               to { transform: translateY(0); opacity: 1; }
@@ -205,8 +244,6 @@ function showPathPrompt(tabId, origin, attemptedPath) {
           shadow.append(style);
 
           const form = document.createElement("form");
-          form.style.cssText =
-            "display:flex;gap:8px;align-items:center;background:#1f2430;color:#e8e8e8;padding:10px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);font:13px/1.4 system-ui,-apple-system,sans-serif;animation:cms-switcher-slide-in .22s cubic-bezier(.2,.7,.3,1) both";
 
           const label = document.createElement("span");
           label.textContent = "CMS path";
@@ -218,14 +255,10 @@ function showPathPrompt(tabId, origin, attemptedPath) {
           input.placeholder = "/admin";
           input.spellcheck = false;
           input.autocomplete = "off";
-          input.style.cssText =
-            "width:220px;padding:6px 8px;border-radius:6px;border:1px solid #4a5568;background:#12161f;color:inherit;outline:none;font:inherit";
 
           const button = document.createElement("button");
           button.type = "submit";
           button.textContent = "Save & go";
-          button.style.cssText =
-            "padding:6px 10px;border-radius:6px;border:0;background:#4f8ef7;color:#fff;font:inherit;cursor:pointer";
 
           form.append(label, input, button);
           shadow.append(form);
@@ -237,8 +270,6 @@ function showPathPrompt(tabId, origin, attemptedPath) {
             clearButton = clear;
             clear.type = "button";
             clear.textContent = "Clear saved path";
-            clear.style.cssText =
-              "padding:6px 10px;border-radius:6px;border:0;background:transparent;color:#9aa3b5;font:inherit;cursor:pointer;text-decoration:underline";
             form.append(clear);
 
             clear.addEventListener("click", () => {
@@ -255,11 +286,7 @@ function showPathPrompt(tabId, origin, attemptedPath) {
             button.disabled = true;
             if (clearButton) {
               clearButton.disabled = true;
-              clearButton.style.cursor = "default";
             }
-            button.style.background = "#7da2fb";
-            button.style.cursor = "default";
-            label.style.opacity = "0.5";
 
             while (button.firstChild) {
               button.removeChild(button.firstChild);
@@ -267,7 +294,7 @@ function showPathPrompt(tabId, origin, attemptedPath) {
             if (!dim) {
               const spinner = document.createElement("span");
               spinner.style.cssText =
-                "display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:cms-switcher-spin .7s linear infinite;margin-right:6px;vertical-align:-1px";
+                "display:inline-block;width:11px;height:11px;border:2px solid rgba(0,0,0,.25);border-top-color:#000000;border-radius:50%;animation:cms-switcher-spin .7s linear infinite;margin-right:6px;vertical-align:-1px";
               button.append(spinner);
             }
             button.append(document.createTextNode(text));
@@ -315,6 +342,7 @@ function showPathPrompt(tabId, origin, attemptedPath) {
               const cmsPaths = res.cmsPaths || {};
               cmsPaths[promptOrigin] = path;
               chrome.storage.sync.set({ cmsPaths }, () => {
+                if (!chrome.runtime.lastError) label.classList.add("saved");
                 setLoading("Navigating to " + path + "…");
                 window.location.href = promptOrigin + path;
               });
